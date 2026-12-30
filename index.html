@@ -1,0 +1,2356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title id="app-title">Beauty &amp; Wellness Experience</title>
+    <meta id="meta-description" name="description" content="Beauty & Wellness Experience — A digital experience for beauty, grooming and wellness businesses." />
+    <meta id="meta-og-title" property="og:title" content="Beauty & Wellness Experience" />
+    <meta id="meta-og-description" property="og:description" content="A digital experience for beauty, grooming and wellness businesses." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style id="base-styles">
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+        :root {
+            --f-display: 'Cormorant Garamond', Georgia, serif;
+            --f-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --transition-speed: 1.2s;
+            --bezier-cinematic: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* DEFAULT PLATFORM THEME (Overridden per business when a storefront route loads) */
+        .theme-dark {
+            --bg: #0c1210;
+            --bg-ambient: #060908;
+            --surface: #121a17;
+            --surface-card: #17211d;
+            --border: rgba(248, 245, 242, 0.14);
+            --border-hover: rgba(179, 128, 165, 0.45);
+            --text-primary: #f8f5f2;
+            --text-secondary: rgba(248, 245, 242, 0.76);
+            --accent: #b380a5;
+            --accent-secondary: #2e6b53;
+            --accent-glow: rgba(46, 107, 83, 0.28);
+            --strip-lighting: rgba(179, 128, 165, 0.12);
+            --overlay-grad: linear-gradient(to bottom, rgba(12,18,16,0.48) 0%, rgba(12,18,16,0.12) 40%, rgba(12,18,16,0.72) 75%, rgba(12,18,16,0.98) 100%);
+            --phone-bezel: #0f1714;
+            --phone-shadow: 0 35px 70px rgba(0, 0, 0, 0.8);
+            --placeholder-bg: radial-gradient(circle at 30% 25%, rgba(46, 107, 83, 0.32) 0%, rgba(12, 18, 16, 0.96) 58%, rgba(109, 59, 94, 0.24) 100%);
+            --btn-text: #fbf8f5;
+            --btn-primary-bg: linear-gradient(135deg, var(--accent-secondary), #7a4b6e);
+        }
+
+        .theme-light {
+            --bg: #f5f3f1;
+            --bg-ambient: #faf8f6;
+            --surface: #ffffff;
+            --surface-card: #f8f6f5;
+            --border: rgba(26, 36, 31, 0.12);
+            --border-hover: rgba(109, 59, 94, 0.38);
+            --text-primary: #1a241f;
+            --text-secondary: rgba(26, 36, 31, 0.72);
+            --accent: #6d3b5e;
+            --accent-secondary: #1f4d3a;
+            --accent-glow: rgba(109, 59, 94, 0.12);
+            --strip-lighting: rgba(31, 77, 58, 0.06);
+            --overlay-grad: linear-gradient(to bottom, rgba(245,243,241,0.35) 0%, rgba(245,243,241,0.08) 40%, rgba(245,243,241,0.68) 75%, rgba(245,243,241,0.98) 100%);
+            --phone-bezel: #ffffff;
+            --phone-shadow: 0 25px 60px rgba(31, 77, 58, 0.14);
+            --placeholder-bg: radial-gradient(circle at 30% 25%, rgba(31, 77, 58, 0.12) 0%, rgba(245, 243, 241, 0.96) 58%, rgba(109, 59, 94, 0.12) 100%);
+            --btn-text: #ffffff;
+            --btn-primary-bg: linear-gradient(135deg, var(--accent-secondary), var(--accent));
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            background-color: var(--bg-ambient);
+            color: var(--text-primary);
+            font-family: var(--f-body);
+            min-height: 100vh;
+            width: 100%;
+            overflow-x: hidden;
+            overflow-y: auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 1.2s var(--bezier-cinematic), color 0.8s ease;
+            padding: 24px 12px;
+        }
+
+        @media (max-width: 480px) {
+            html, body {
+                height: 100%;
+                min-height: 100vh;
+                overflow-y: auto;
+                -webkit-overflow-scrolling: touch;
+                padding: 0;
+            }
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 50% 50%, var(--accent-glow), transparent 65%);
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 1;
+            transition: background 1.5s var(--bezier-cinematic);
+        }
+
+        /* ROUTE VISIBILITY */
+        .view-hidden {
+            display: none !important;
+        }
+
+        /* --- PLATFORM ROOT & NOT-FOUND FALLBACK PAGES --- */
+        .platform-shell {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 560px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 24px;
+            text-align: center;
+        }
+
+        .platform-card {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 48px 32px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .theme-light .platform-card {
+            box-shadow: 0 20px 50px rgba(26, 36, 31, 0.08);
+        }
+
+        .platform-domain {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            border: 1px solid var(--border);
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: var(--surface-card);
+        }
+
+        .platform-title {
+            font-family: var(--f-display);
+            font-size: clamp(30px, 6.8vw, 42px);
+            font-weight: 500;
+            line-height: 1.15;
+            letter-spacing: 0.05em;
+            color: var(--text-primary);
+            margin-top: 4px;
+        }
+
+        .platform-divider {
+            width: 56px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            margin: 4px 0;
+        }
+
+        .platform-description {
+            font-size: 15px;
+            font-weight: 400;
+            line-height: 1.65;
+            color: var(--text-primary);
+            max-width: 400px;
+        }
+
+        .platform-status {
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            max-width: 380px;
+        }
+
+        .platform-slug-pill {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 12px;
+            padding: 3px 9px;
+            border-radius: 6px;
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            word-break: break-all;
+        }
+
+        .platform-action-link {
+            margin-top: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 26px;
+            border-radius: 12px;
+            background: var(--btn-primary-bg);
+            color: var(--btn-text);
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            transition: transform 0.3s var(--bezier-cinematic), box-shadow 0.3s ease;
+        }
+        .platform-action-link:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 22px var(--accent-glow);
+        }
+
+        .platform-signature {
+            margin-top: 22px;
+            font-size: 11px;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+        }
+
+        /* THEME TOGGLE KEY */
+        .theme-toggle {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+            z-index: 999;
+            backdrop-filter: blur(10px);
+            transition: all 0.5s var(--bezier-cinematic);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1) rotate(15deg);
+            border-color: var(--accent);
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        /* --- PHONE CANVAS FRAME (BUSINESS STOREFRONT) --- */
+        .phone-wrapper {
+            position: relative;
+            width: 390px;
+            height: 844px;
+            background: var(--phone-bezel);
+            border-radius: 54px;
+            padding: 11px;
+            box-shadow: var(--phone-shadow);
+            border: 1px solid var(--border);
+            z-index: 10;
+            transition: all 1.2s var(--bezier-cinematic);
+        }
+
+        @media (max-width: 480px), (max-height: 860px) {
+            .phone-wrapper {
+                width: 100%;
+                height: 100vh;
+                border-radius: 0;
+                padding: 0;
+                box-shadow: none;
+                border: none;
+            }
+            .phone-bezel-details { display: none !important; }
+        }
+
+        .phone-screen {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg);
+            border-radius: 43px;
+            overflow: hidden;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 1.2s var(--bezier-cinematic);
+        }
+
+        @media (max-width: 480px), (max-height: 860px) {
+            .phone-screen { border-radius: 0; }
+        }
+
+        /* --- NOTCH & STATUS BAR --- */
+        .phone-bezel-details {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            inset: 0;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .notch {
+            position: absolute;
+            top: 22px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 110px;
+            height: 28px;
+            background: #000;
+            border-radius: 20px;
+            z-index: 101;
+        }
+
+        .camera-lens {
+            width: 10px;
+            height: 10px;
+            background: #0a0a1a;
+            border-radius: 50%;
+            position: absolute;
+            right: 20px;
+            top: 9px;
+            box-shadow: inset 0 0 3px rgba(255,255,255,0.3);
+        }
+
+        .status-bar {
+            position: absolute;
+            top: 25px;
+            width: 100%;
+            padding: 0 42px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-primary);
+            z-index: 99;
+            opacity: 0.85;
+        }
+
+        .status-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .battery-icon {
+            width: 17px;
+            height: 9px;
+            border: 1px solid var(--text-primary);
+            border-radius: 2.5px;
+            padding: 1px;
+            display: inline-block;
+        }
+
+        .battery-fill {
+            width: 100%;
+            height: 100%;
+            background: var(--text-primary);
+            border-radius: 1px;
+        }
+
+        /* --- STRIP LIGHTING --- */
+        .strip-light {
+            position: absolute;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent, var(--accent-secondary), var(--accent), transparent);
+            box-shadow: 0 0 12px var(--accent);
+            opacity: 0.3;
+            z-index: 4;
+            animation: stripPulse 3.5s infinite alternate ease-in-out;
+        }
+        .strip-left { left: 0; }
+        .strip-right { right: 0; }
+
+        @keyframes stripPulse {
+            0% { opacity: 0.16; transform: scaleY(0.96); }
+            100% { opacity: 0.48; transform: scaleY(1.03); }
+        }
+
+        /* --- BILLBOARD CAROUSEL --- */
+        .billboard-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity var(--transition-speed) var(--bezier-cinematic), visibility var(--transition-speed) var(--bezier-cinematic);
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .slide-scroll-wrapper {
+            position: absolute;
+            inset: 0;
+            z-index: 10;
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .slide-scroll-wrapper::-webkit-scrollbar {
+            width: 4px;
+        }
+        .slide-scroll-wrapper::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .slide-scroll-wrapper::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+        .slide-scroll-wrapper::-webkit-scrollbar-thumb:hover {
+            background: var(--border-hover);
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            z-index: 20;
+        }
+
+        .slide-bg-container {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--placeholder-bg);
+        }
+
+        .slide-bg-blur {
+            position: absolute;
+            inset: -40px;
+            width: calc(100% + 80px);
+            height: calc(100% + 80px);
+            object-fit: cover;
+            filter: blur(28px) brightness(0.32);
+            z-index: 1;
+            pointer-events: none;
+            opacity: 0.92;
+        }
+
+        .slide-image {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: brightness(0.92);
+            transition: filter 0.5s ease;
+        }
+
+        /* CLEAN EMPTY PLACEHOLDER FOR SLIDESHOW (READY FOR PHOTOS) */
+        .slide-placeholder-bg {
+            position: absolute;
+            inset: -40px;
+            width: calc(100% + 80px);
+            height: calc(100% + 80px);
+            background: var(--placeholder-bg);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .slide-placeholder-frame {
+            position: relative;
+            z-index: 2;
+            width: calc(100% - 56px);
+            max-width: 300px;
+            aspect-ratio: 3 / 4;
+            margin-bottom: 120px;
+            border: 1px dashed var(--border-hover);
+            border-radius: 22px;
+            background: rgba(18, 28, 24, 0.22);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.5s ease;
+        }
+
+        .theme-light .slide-placeholder-frame {
+            background: rgba(255, 255, 255, 0.48);
+        }
+
+        .placeholder-icon-ring {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 1px solid var(--border-hover);
+            background: var(--strip-lighting);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+        }
+
+        .placeholder-label {
+            font-family: var(--f-display);
+            font-size: 15px;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            color: var(--accent);
+        }
+
+        .placeholder-sub {
+            font-size: 11px;
+            font-weight: 400;
+            letter-spacing: 0.01em;
+            color: var(--text-secondary);
+            line-height: 1.55;
+        }
+
+        /* PREMIUM DYNAMIC MOTION KEYFRAMES */
+        @keyframes kenBurnsBackdrop {
+            0% { transform: scale(1.02) rotate(0deg); }
+            50% { transform: scale(1.10) rotate(1.5deg); }
+            100% { transform: scale(1.02) rotate(0deg); }
+        }
+
+        @keyframes cinematicForeground {
+            0% { transform: scale(0.95) translateY(1%); }
+            50% { transform: scale(1.03) translateY(-1%); }
+            100% { transform: scale(0.95) translateY(1%); }
+        }
+
+        .slide.active .slide-bg-blur,
+        .slide.active .slide-placeholder-bg {
+            animation: kenBurnsBackdrop 14s ease-in-out infinite;
+        }
+
+        .slide.active .slide-image,
+        .slide.active .slide-placeholder-frame {
+            animation: cinematicForeground 12s ease-in-out infinite;
+        }
+
+        .slide-overlay {
+            position: absolute;
+            inset: 0;
+            background: var(--overlay-grad);
+            z-index: 3;
+            transition: background 1s ease;
+            pointer-events: none;
+        }
+
+        /* PROGRESS TRACK LINES */
+        .progress-indicators {
+            position: absolute;
+            top: 60px;
+            left: 20px;
+            right: 20px;
+            height: 2.5px;
+            display: flex;
+            gap: 5px;
+            z-index: 101;
+        }
+
+        .indicator-track {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 10px;
+            overflow: hidden;
+            height: 100%;
+        }
+
+        .theme-light .indicator-track {
+            background: rgba(26, 36, 31, 0.12);
+        }
+
+        .indicator-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-secondary), var(--accent));
+            border-radius: 10px;
+            transition: width 0.1s linear;
+        }
+
+        /* BRAND & DYNAMIC HOURS HEADER */
+        .header-nav {
+            position: absolute;
+            top: 72px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 105;
+        }
+
+        .brand-monogram {
+            font-family: var(--f-display);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: var(--accent);
+            text-transform: uppercase;
+            background: rgba(12, 19, 16, 0.62);
+            border: 1px solid var(--border);
+            padding: 4px 10px;
+            border-radius: 10px;
+            backdrop-filter: blur(8px);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .brand-monogram img {
+            height: 20px;
+            width: auto;
+            display: block;
+            border-radius: 4px;
+        }
+
+        .theme-light .brand-monogram {
+            background: rgba(255, 255, 255, 0.8);
+            color: var(--accent-secondary);
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(12, 19, 16, 0.52);
+            border: 1px solid var(--border);
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 9.5px;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--text-primary);
+            backdrop-filter: blur(8px);
+        }
+
+        .theme-light .status-badge {
+            background: rgba(255, 255, 255, 0.78);
+            color: var(--text-primary);
+        }
+
+        .status-dot {
+            width: 5.5px;
+            height: 5.5px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .status-dot.open {
+            background: #4ade80;
+            box-shadow: 0 0 6px rgba(74, 222, 128, 0.45);
+        }
+        .status-dot.away {
+            background: var(--accent);
+            opacity: 0.85;
+        }
+
+        /* PERSISTENT BUSINESS NAME ABOVE SLIDESHOW */
+        .hero-brand-heading {
+            position: absolute;
+            top: 112px;
+            left: 20px;
+            right: 20px;
+            text-align: center;
+            font-family: var(--f-display);
+            font-size: clamp(19px, 5vw, 22px);
+            font-weight: 500;
+            letter-spacing: 0.09em;
+            line-height: 1.2;
+            color: var(--text-primary);
+            z-index: 103;
+            pointer-events: none;
+            text-shadow: 0 1px 10px rgba(0, 0, 0, 0.14);
+        }
+
+        .theme-light .hero-brand-heading {
+            text-shadow: none;
+        }
+
+        /* --- BILLBOARD TEXT AND CONTENT --- */
+        .slide-content {
+            position: relative;
+            z-index: 10;
+            padding: 140px 24px 115px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 100%;
+            min-height: 100%;
+            justify-content: flex-end;
+        }
+
+        .slide-title {
+            font-family: var(--f-display);
+            font-size: clamp(25px, 6.2vw, 31px);
+            font-weight: 500;
+            line-height: 1.2;
+            letter-spacing: 0.02em;
+            color: var(--text-primary);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 1.2s var(--bezier-cinematic) 0.3s, transform 1.2s var(--bezier-cinematic) 0.3s;
+        }
+
+        .slide.active .slide-title {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .slide-price {
+            font-family: var(--f-body);
+            font-size: 13.5px;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            color: var(--accent);
+            margin-top: 6px;
+            margin-bottom: 18px;
+            opacity: 0;
+            transform: translateY(12px);
+            transition: opacity 1.2s var(--bezier-cinematic) 0.5s, transform 1.2s var(--bezier-cinematic) 0.5s;
+        }
+
+        .slide.active .slide-price {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ACTION COMBOS */
+        .cta-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 100%;
+            max-width: 300px;
+            z-index: 50;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 1.2s var(--bezier-cinematic) 0.7s, transform 1.2s var(--bezier-cinematic) 0.7s;
+        }
+        .slide.active .cta-group {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* PRIMARY ACTION BUTTON */
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 14px 20px;
+            font-family: var(--f-body);
+            font-size: 11.5px;
+            font-weight: 600;
+            text-decoration: none;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            background: var(--btn-primary-bg);
+            color: var(--btn-text);
+            box-shadow: 0 4px 20px var(--accent-glow);
+            transition: all 0.4s var(--bezier-cinematic);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px var(--accent-glow);
+        }
+
+        .btn-secondary {
+            background: rgba(12, 19, 16, 0.55);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 12px 20px;
+            font-family: var(--f-body);
+            font-size: 10.5px;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            border-radius: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+        .theme-light .btn-secondary {
+            background: rgba(255, 255, 255, 0.88);
+        }
+        .btn-secondary:hover {
+            border-color: var(--accent);
+            background: rgba(18, 28, 24, 0.78);
+        }
+        .theme-light .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.98);
+        }
+
+        /* --- FINAL END SLIDE BRAND SLIDE --- */
+        .final-slide {
+            background: var(--placeholder-bg);
+            justify-content: center !important;
+            align-items: center;
+        }
+
+        .final-slide-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 140px 30px 115px 30px;
+            width: 100%;
+            min-height: 100%;
+            text-align: center;
+        }
+
+        .final-top-sub {
+            font-size: 11px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 16px;
+            font-weight: 500;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: all 1.2s var(--bezier-cinematic) 0.2s;
+        }
+
+        .final-main-title {
+            font-family: var(--f-display);
+            font-size: clamp(29px, 6.2vw, 36px);
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            color: var(--text-primary);
+            line-height: 1.22;
+            opacity: 0;
+            transform: scale(0.97);
+            transition: all 1.5s var(--bezier-cinematic) 0.4s;
+        }
+
+        .final-brand-footer {
+            font-size: 11px;
+            letter-spacing: 0.03em;
+            color: var(--text-secondary);
+            margin-top: 16px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 1.5s var(--bezier-cinematic) 0.7s;
+        }
+
+        .final-icon-wrapper {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            border: 1px dashed var(--accent);
+            margin-top: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: rotate(-12deg) scale(0.8);
+            transition: all 1.5s var(--bezier-cinematic) 0.6s;
+            animation: spinC 15s infinite linear;
+            color: var(--accent);
+        }
+
+        @keyframes spinC { 100% { transform: rotate(348deg); } }
+
+        .final-slide.active .final-top-sub { opacity: 1; transform: translateY(0); }
+        .final-slide.active .final-main-title { opacity: 1; transform: scale(1); }
+        .final-slide.active .final-brand-footer { opacity: 1; transform: translateY(0); }
+        .final-slide.active .final-icon-wrapper { opacity: 0.78; transform: rotate(0) scale(1); }
+
+        /* --- BOTTOM NAVIGATION DOCK --- */
+        .phone-footer-dock {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 82px;
+            background: rgba(18, 28, 24, 0.94);
+            backdrop-filter: blur(15px);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 8px 6px 16px 6px;
+            gap: 2px;
+            z-index: 120;
+            transition: background 1s var(--bezier-cinematic);
+        }
+
+        .theme-light .phone-footer-dock {
+            background: rgba(255, 255, 255, 0.96);
+        }
+
+        .dock-btn {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 0;
+            padding: 2px 3px;
+        }
+        .dock-btn.active, .dock-btn:hover {
+            color: var(--accent);
+        }
+
+        .dock-icon {
+            width: 19px;
+            height: 19px;
+            fill: currentColor;
+            flex-shrink: 0;
+            transition: transform 0.3s var(--bezier-cinematic);
+        }
+        .dock-btn:hover .dock-icon {
+            transform: translateY(-2px);
+        }
+
+        .dock-label {
+            font-family: var(--f-body);
+            font-size: 8.5px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            line-height: 1.2;
+            text-align: center;
+            max-width: 86px;
+            white-space: normal;
+            word-break: normal;
+        }
+
+        .home-indicator {
+            position: absolute;
+            bottom: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 110px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 2px;
+            z-index: 121;
+            pointer-events: none;
+        }
+        .theme-light .home-indicator {
+            background: rgba(26, 36, 31, 0.2);
+        }
+
+        /* --- SLIDE-UP SHEETS (SERVICES, AVAILABILITY, CONNECT) --- */
+        .gallery-sheet {
+            position: absolute;
+            bottom: -100%;
+            left: 0;
+            right: 0;
+            height: 78%;
+            background-color: var(--surface);
+            border-top-left-radius: 28px;
+            border-top-right-radius: 28px;
+            border-top: 2px solid var(--accent);
+            z-index: 150;
+            transition: bottom 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 -15px 45px rgba(0,0,0,0.45);
+        }
+
+        .gallery-sheet.active {
+            bottom: 0;
+        }
+
+        .gallery-header-section {
+            padding: 16px 20px 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .gallery-sheet-title {
+            font-family: var(--f-display);
+            font-size: 22px;
+            font-weight: 500;
+            color: var(--text-primary);
+            letter-spacing: 0.02em;
+        }
+
+        .gallery-sheet-subtitle {
+            font-size: 11px;
+            color: var(--text-secondary);
+            letter-spacing: 0.01em;
+            margin-top: 2px;
+            line-height: 1.45;
+        }
+
+        .btn-close-gallery {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+        .btn-close-gallery:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .gallery-grid {
+            padding: 18px 20px 94px 20px;
+            overflow-y: auto;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .gallery-card {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 10px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+        .gallery-card:hover {
+            border-color: var(--accent);
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+
+        .gallery-card-img {
+            width: 72px;
+            height: 72px;
+            object-fit: cover;
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+
+        .gallery-card-placeholder {
+            width: 72px;
+            height: 72px;
+            border-radius: 10px;
+            border: 1px dashed var(--border-hover);
+            background: var(--strip-lighting);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .gallery-card-details {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .gallery-card-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .gallery-card-price {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 6px;
+        }
+
+        .btn-gallery-book {
+            align-self: flex-start;
+            background: var(--accent-secondary);
+            color: var(--btn-text);
+            font-size: 9.5px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 6px 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .btn-gallery-book:hover {
+            filter: brightness(1.12);
+            transform: translateY(-1px);
+        }
+
+        /* EMPTY STATE CARD FOR GALLERY */
+        .empty-state-box {
+            border: 1px dashed var(--border-hover);
+            border-radius: 16px;
+            padding: 28px 20px;
+            text-align: center;
+            background: var(--surface-card);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .empty-state-title {
+            font-family: var(--f-display);
+            font-size: 20px;
+            font-weight: 500;
+            color: var(--text-primary);
+            letter-spacing: 0.02em;
+        }
+
+        .empty-state-copy {
+            font-size: 12px;
+            line-height: 1.65;
+            color: var(--text-secondary);
+            max-width: 265px;
+        }
+
+        /* --- AVAILABILITY CALENDAR STYLES --- */
+        .calendar-card {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .calendar-month-label {
+            font-family: var(--f-display);
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--text-primary);
+            letter-spacing: 0.02em;
+        }
+
+        .calendar-nav-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            transition: all 0.2s ease;
+        }
+        .calendar-nav-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .calendar-weekdays,
+        .calendar-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+            text-align: center;
+        }
+
+        .calendar-weekday {
+            font-size: 8.5px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            padding: 4px 0;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1 / 1;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-primary);
+            font-family: var(--f-body);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        .calendar-day:hover:not(:disabled) {
+            border-color: var(--accent);
+            background: var(--strip-lighting);
+        }
+        .calendar-day.today {
+            border-color: var(--accent-secondary);
+            color: var(--accent);
+        }
+        .calendar-day.selected {
+            background: var(--btn-primary-bg);
+            color: #ffffff;
+            border-color: transparent;
+        }
+        .calendar-day.muted,
+        .calendar-day:disabled {
+            opacity: 0.28;
+            cursor: default;
+        }
+
+        .availability-note {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 11.5px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+        }
+
+        .availability-note strong {
+            color: var(--text-primary);
+        }
+
+        /* --- CONNECT CARDS --- */
+        .connect-card {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+        .connect-card:hover:not(.disabled) {
+            border-color: var(--accent);
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+        .connect-card.disabled {
+            opacity: 0.65;
+            cursor: default;
+        }
+
+        .connect-card-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .connect-icon-box {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--strip-lighting);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .connect-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .connect-meta {
+            font-size: 11px;
+            color: var(--text-secondary);
+            letter-spacing: 0.01em;
+        }
+
+        .connect-action-tag {
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--accent);
+            flex-shrink: 0;
+        }
+
+        .social-section-label {
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-top: 6px;
+            padding-left: 2px;
+        }
+
+        /* --- PREMIUM TOAST ALERTS --- */
+        .toast-popup {
+            position: absolute;
+            bottom: 88px;
+            left: 20px;
+            right: 20px;
+            background: rgba(18, 28, 24, 0.96);
+            border: 1px solid var(--accent);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            padding: 10px 14px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 300;
+            transform: translateY(125%);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .theme-light .toast-popup {
+            background: rgba(255, 255, 255, 0.96);
+        }
+        .toast-popup.active {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .toast-text {
+            font-size: 10.5px;
+            font-weight: 500;
+            color: var(--text-primary);
+            letter-spacing: 0.02em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .wa-svg {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
+    </style>
+</head>
+<body class="theme-dark">
+
+    <!-- FLOATING THEME PRESENCE TOGGLE -->
+    <div class="theme-toggle" onclick="toggleTheme()" title="Toggle Master Theme">
+        🌗
+    </div>
+
+    <!-- ===========================================================
+         VIEW A: PLATFORM ROOT FALLBACK ("/")
+         =========================================================== -->
+    <main class="platform-shell view-hidden" id="platform-root-view">
+        <div class="platform-card">
+            <div class="platform-domain" id="platform-domain-label">beautyandwellness.enterharare.online</div>
+            <h1 class="platform-title" id="platform-title-label">BEAUTY &amp; WELLNESS EXPERIENCE</h1>
+            <div class="platform-divider" aria-hidden="true"></div>
+            <p class="platform-description" id="platform-desc-label">
+                A digital experience for beauty, grooming and wellness businesses.
+            </p>
+            <p class="platform-status" id="platform-status-label">
+                Welcoming participating salons, barbershops, spas, and wellness studios.
+            </p>
+        </div>
+        <div class="platform-signature" id="platform-signature-root">Powered by Warstreet Experience Model</div>
+    </main>
+
+    <!-- ===========================================================
+         VIEW B: UNKNOWN / UNREGISTERED STOREFRONT ("/{invalid-slug}")
+         =========================================================== -->
+    <main class="platform-shell view-hidden" id="not-found-view">
+        <div class="platform-card">
+            <div class="platform-domain" id="not-found-platform-label">Beauty &amp; Wellness Experience</div>
+            <h1 class="platform-title">Storefront Not Found</h1>
+            <div class="platform-divider" aria-hidden="true"></div>
+            <p class="platform-description">
+                No registered business storefront was found for <span class="platform-slug-pill" id="not-found-slug-text"></span>.
+            </p>
+            <p class="platform-status">
+                Please double-check the business link or return to the Beauty &amp; Wellness Experience home page.
+            </p>
+            <a href="/" class="platform-action-link" onclick="handlePlatformLink(event, '/')">Return to Platform</a>
+        </div>
+        <div class="platform-signature" id="platform-signature-404">Powered by Warstreet Experience Model</div>
+    </main>
+
+    <!-- ===========================================================
+         VIEW C: INDIVIDUAL BUSINESS STOREFRONT ("/{registered-slug}")
+         =========================================================== -->
+    <div class="phone-wrapper view-hidden" id="storefront-view">
+
+        <!-- PHONE HARDWARE SIMULATION -->
+        <div class="phone-bezel-details">
+            <div class="notch">
+                <div class="camera-lens"></div>
+            </div>
+            <div class="status-bar">
+                <div id="live-phone-time">08:00</div>
+                <div class="status-bar-right">
+                    <span>5G</span>
+                    <div class="battery-icon">
+                        <div class="battery-fill"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SIMULATED BILLBOARD SCREEN -->
+        <div class="phone-screen">
+
+            <!-- STYLISH EXCLUSIVE LIGHT BARS -->
+            <div class="strip-light strip-left"></div>
+            <div class="strip-light strip-right"></div>
+
+            <!-- STORIES BAR PROGRESS TIMELINE -->
+            <div class="progress-indicators" id="progress-container"></div>
+
+            <!-- FLOATING BRAND & LIVE STATUS BADGE -->
+            <div class="header-nav">
+                <div class="brand-monogram" id="brand-logo-slot"></div>
+                <div class="status-badge" id="live-status-element">
+                    <span class="status-dot away"></span>
+                    <span id="live-status-text"></span>
+                </div>
+            </div>
+
+            <!-- CONSISTENT BUSINESS IDENTITY ABOVE SLIDESHOW -->
+            <div class="hero-brand-heading" id="hero-brand-heading"></div>
+
+            <!-- CAROUSEL BILLBOARD VIEWER (EXPLORE STYLES) -->
+            <div class="billboard-container" id="slides-master"></div>
+
+            <!-- SLIDE-UP SHEET: SERVICES & PRICES -->
+            <div class="gallery-sheet" id="gallery-drawer">
+                <div class="gallery-header-section">
+                    <div>
+                        <div class="gallery-sheet-title" id="services-sheet-title">Services &amp; Prices</div>
+                        <div class="gallery-sheet-subtitle" id="services-sheet-subtitle"></div>
+                    </div>
+                    <button class="btn-close-gallery" onclick="openExploreStyles()" aria-label="Close Services & Prices">&times;</button>
+                </div>
+                <div class="gallery-grid" id="gallery-grid-container"></div>
+            </div>
+
+            <!-- SLIDE-UP SHEET: VIEW AVAILABILITY -->
+            <div class="gallery-sheet" id="availability-drawer">
+                <div class="gallery-header-section">
+                    <div>
+                        <div class="gallery-sheet-title" id="availability-sheet-title">View Availability</div>
+                        <div class="gallery-sheet-subtitle" id="availability-sheet-subtitle"></div>
+                    </div>
+                    <button class="btn-close-gallery" onclick="openExploreStyles()" aria-label="Close View Availability">&times;</button>
+                </div>
+                <div class="gallery-grid" id="availability-container">
+                    <div class="availability-note" id="availability-status-note"></div>
+                    <div class="calendar-card">
+                        <div class="calendar-header">
+                            <button class="calendar-nav-btn" type="button" onclick="shiftCalendarMonth(-1)" aria-label="Previous Month">&lsaquo;</button>
+                            <div class="calendar-month-label" id="calendar-month-label">Month Year</div>
+                            <button class="calendar-nav-btn" type="button" onclick="shiftCalendarMonth(1)" aria-label="Next Month">&rsaquo;</button>
+                        </div>
+                        <div class="calendar-weekdays">
+                            <div class="calendar-weekday">Sun</div>
+                            <div class="calendar-weekday">Mon</div>
+                            <div class="calendar-weekday">Tue</div>
+                            <div class="calendar-weekday">Wed</div>
+                            <div class="calendar-weekday">Thu</div>
+                            <div class="calendar-weekday">Fri</div>
+                            <div class="calendar-weekday">Sat</div>
+                        </div>
+                        <div class="calendar-days" id="calendar-days-grid"></div>
+                    </div>
+                    <div class="availability-note" id="availability-disclaimer-note"></div>
+                    <a href="#" target="_blank" rel="noopener noreferrer" class="btn-primary" id="availability-wa-btn" onclick="trackAvailabilityInquiry()">
+                        <svg class="wa-svg" viewBox="0 0 24 24" style="margin-right:2px;">
+                            <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.455L0 24zm6.59-4.846c1.6.95 3.1 1.4 4.8 1.4 5.3 0 9.7-4.4 9.7-9.7 0-2.6-1-5-2.8-6.8-1.8-1.8-4.2-2.8-6.9-2.8-5.3 0-9.7 4.4-9.7 9.7 0 1.9.5 3.7 1.5 5.3l-.3 1.1-.3 1.1 1.1-.3.9-.3zM18.1 14.8c-.3-.2-1.9-1-2.2-1-.3-.1-.5-.2-.7.1-.2.3-.7 1-.9 1.2-.2.2-.4.2-.7.1-1.1-.5-1.9-1-2.7-1.7-.8-.7-1.4-1.5-1.7-2-.3-.5 0-.7.2-.9.1-.1.3-.4.4-.6.1-.2.2-.3.3-.5.1-.2 0-.4-.1-.5-.1-.2-.7-1.8-.9-2.4-.3-.6-.5-.5-.7-.5h-.7c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.8s1.2 3.3 1.4 3.5c.2.2 2.4 3.7 5.8 5.2.8.3 1.5.6 2 .7.8.3 1.6.2 2.2.1.7-.1 2.1-.9 2.4-1.7.3-.8.3-1.5.2-1.7-.1-.2-.3-.3-.7-.6z"/>
+                        </svg>
+                        <span id="availability-wa-label">Check Availability</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- SLIDE-UP SHEET: CONNECT -->
+            <div class="gallery-sheet" id="connect-drawer">
+                <div class="gallery-header-section">
+                    <div>
+                        <div class="gallery-sheet-title">Connect</div>
+                        <div class="gallery-sheet-subtitle" id="connect-sheet-subtitle"></div>
+                    </div>
+                    <button class="btn-close-gallery" onclick="openExploreStyles()" aria-label="Close Connect">&times;</button>
+                </div>
+                <div class="gallery-grid" id="connect-container"></div>
+            </div>
+
+            <!-- LUXURY TOAST NOTIFIER -->
+            <div class="toast-popup" id="toast-notif">
+                <div class="toast-text" id="toast-inner-content"></div>
+            </div>
+
+            <!-- DOCK CONTROLLER (EXACT ORDER) -->
+            <div class="phone-footer-dock">
+                <button class="dock-btn active" id="dock-explore-nav" onclick="openExploreStyles()">
+                    <svg class="dock-icon" viewBox="0 0 24 24">
+                        <path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H8V4h12v12z"/>
+                    </svg>
+                    <span class="dock-label">Explore Styles</span>
+                </button>
+                <button class="dock-btn" id="dock-services-nav" onclick="openServicesDrawer()">
+                    <svg class="dock-icon" viewBox="0 0 24 24">
+                        <path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/>
+                    </svg>
+                    <span class="dock-label">Services &amp; Prices</span>
+                </button>
+                <button class="dock-btn" id="dock-availability-nav" onclick="openAvailabilityDrawer()">
+                    <svg class="dock-icon" viewBox="0 0 24 24">
+                        <path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zM5 8V6h14v2H5z"/>
+                    </svg>
+                    <span class="dock-label">View Availability</span>
+                </button>
+                <button class="dock-btn" id="dock-connect-nav" onclick="openConnectDrawer()">
+                    <svg class="dock-icon" viewBox="0 0 24 24">
+                        <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                    </svg>
+                    <span class="dock-label">Connect</span>
+                </button>
+            </div>
+
+            <div class="home-indicator"></div>
+        </div>
+    </div>
+
+    <!-- SEPARATED PLATFORM & BUSINESS REGISTRY -->
+    <script src="/businesses.js"></script>
+
+    <!-- SHARED MULTI-BUSINESS ROUTER & STOREFRONT ENGINE -->
+    <script>
+        const PLATFORM = window.PLATFORM_CONFIG || {
+            name: "Beauty & Wellness Experience",
+            domain: "beautyandwellness.enterharare.online",
+            tagline: "A digital experience for beauty, grooming and wellness businesses.",
+            statusNote: "Welcoming participating salons, barbershops, spas, and wellness studios.",
+            signature: "Powered by Warstreet Experience Model",
+            themeStorageKey: "bw_experience_platform_theme"
+        };
+
+        const REGISTRY = window.BUSINESS_REGISTRY || {};
+
+        let activeBusiness = null;
+        let currentThemeMode = "dark";
+        let currentActiveSlide = 0;
+        const slideDuration = 7000;
+        let slideTimer = null;
+        let progressInterval = null;
+        let clockInterval = null;
+        let activeDrawer = null; // null | "services" | "availability" | "connect"
+
+        // Calendar view state
+        const todayDate = new Date();
+        let calendarYear = todayDate.getFullYear();
+        let calendarMonth = todayDate.getMonth();
+        let selectedDateStr = "";
+
+        // Track custom CSS vars applied by a business so they can be cleared on platform routes
+        let appliedThemeKeys = [];
+
+        const WA_SVG_HTML = `
+            <svg class="wa-svg" viewBox="0 0 24 24" style="margin-right:2px;">
+                <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.455L0 24zm6.59-4.846c1.6.95 3.1 1.4 4.8 1.4 5.3 0 9.7-4.4 9.7-9.7 0-2.6-1-5-2.8-6.8-1.8-1.8-4.2-2.8-6.9-2.8-5.3 0-9.7 4.4-9.7 9.7 0 1.9.5 3.7 1.5 5.3l-.3 1.1-.3 1.1 1.1-.3.9-.3zM18.1 14.8c-.3-.2-1.9-1-2.2-1-.3-.1-.5-.2-.7.1-.2.3-.7 1-.9 1.2-.2.2-.4.2-.7.1-1.1-.5-1.9-1-2.7-1.7-.8-.7-1.4-1.5-1.7-2-.3-.5 0-.7.2-.9.1-.1.3-.4.4-.6.1-.2.2-.3.3-.5.1-.2 0-.4-.1-.5-.1-.2-.7-1.8-.9-2.4-.3-.6-.5-.5-.7-.5h-.7c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.8s1.2 3.3 1.4 3.5c.2.2 2.4 3.7 5.8 5.2.8.3 1.5.6 2 .7.8.3 1.6.2 2.2.1.7-.1 2.1-.9 2.4-1.7.3-.8.3-1.5.2-1.7-.1-.2-.3-.3-.7-.6z"/>
+            </svg>
+        `;
+
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function setMeta(title, description) {
+            document.title = title;
+            const titleEl = document.getElementById("app-title");
+            const descEl = document.getElementById("meta-description");
+            const ogTitleEl = document.getElementById("meta-og-title");
+            const ogDescEl = document.getElementById("meta-og-description");
+            if (titleEl) titleEl.textContent = title;
+            if (descEl) descEl.setAttribute("content", description);
+            if (ogTitleEl) ogTitleEl.setAttribute("content", title);
+            if (ogDescEl) ogDescEl.setAttribute("content", description);
+        }
+
+        // --- THEME MANAGEMENT (Platform & per-business isolated keys) ---
+        function getThemeStorageKey() {
+            return activeBusiness && activeBusiness.storageKey
+                ? activeBusiness.storageKey
+                : PLATFORM.themeStorageKey;
+        }
+
+        function clearBusinessThemeVars() {
+            appliedThemeKeys.forEach((key) => document.body.style.removeProperty(key));
+            appliedThemeKeys = [];
+        }
+
+        function applyThemeVars() {
+            document.body.className = `theme-${currentThemeMode}`;
+            clearBusinessThemeVars();
+            if (activeBusiness && activeBusiness.theme && activeBusiness.theme[currentThemeMode]) {
+                const vars = activeBusiness.theme[currentThemeMode];
+                Object.keys(vars).forEach((key) => {
+                    document.body.style.setProperty(key, vars[key]);
+                    appliedThemeKeys.push(key);
+                });
+            }
+        }
+
+        function loadThemeForCurrentContext() {
+            const saved = localStorage.getItem(getThemeStorageKey());
+            currentThemeMode = saved === "light" || saved === "dark" ? saved : "dark";
+            applyThemeVars();
+        }
+
+        function toggleTheme() {
+            currentThemeMode = currentThemeMode === "dark" ? "light" : "dark";
+            localStorage.setItem(getThemeStorageKey(), currentThemeMode);
+            applyThemeVars();
+        }
+
+        // --- ROUTE RESOLUTION (Zero default business fallback) ---
+        function resolveRoute(pathname) {
+            const clean = String(pathname || "/")
+                .split("?")[0]
+                .split("#")[0]
+                .replace(/\/+$/, "")
+                .replace(/^\/+/, "");
+
+            if (!clean || clean.toLowerCase() === "index.html") {
+                return { type: "root", slug: "" };
+            }
+
+            // Storefronts resolve strictly by a single top-level slug (e.g., /emiliana-hair-for-her)
+            if (clean.includes("/")) {
+                return { type: "not-found", slug: clean };
+            }
+
+            const normalizedSlug = clean.toLowerCase();
+            if (Object.prototype.hasOwnProperty.call(REGISTRY, normalizedSlug)) {
+                return { type: "business", slug: normalizedSlug, business: REGISTRY[normalizedSlug] };
+            }
+
+            return { type: "not-found", slug: clean };
+        }
+
+        function stopAllTimers() {
+            stopCarousel();
+            if (clockInterval) {
+                clearInterval(clockInterval);
+                clockInterval = null;
+            }
+        }
+
+        function showOnlyView(viewId) {
+            ["platform-root-view", "not-found-view", "storefront-view"].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle("view-hidden", id !== viewId);
+            });
+        }
+
+        function handlePlatformLink(event, path) {
+            if (event) event.preventDefault();
+            window.history.pushState({}, "", path);
+            bootCurrentRoute();
+        }
+
+        // --- RENDER PLATFORM ROOT FALLBACK ("/") ---
+        function renderPlatformRoot() {
+            activeBusiness = null;
+            stopAllTimers();
+            loadThemeForCurrentContext();
+            showOnlyView("platform-root-view");
+
+            document.getElementById("platform-domain-label").textContent = PLATFORM.domain;
+            document.getElementById("platform-title-label").textContent = PLATFORM.name.toUpperCase();
+            document.getElementById("platform-desc-label").textContent = PLATFORM.tagline;
+            document.getElementById("platform-status-label").textContent = PLATFORM.statusNote;
+            document.getElementById("platform-signature-root").textContent = PLATFORM.signature;
+
+            setMeta(`${PLATFORM.name} | ${PLATFORM.domain}`, PLATFORM.tagline);
+        }
+
+        // --- RENDER UNKNOWN BUSINESS NOT-FOUND VIEW ---
+        function renderNotFound(slug) {
+            activeBusiness = null;
+            stopAllTimers();
+            loadThemeForCurrentContext();
+            showOnlyView("not-found-view");
+
+            document.getElementById("not-found-platform-label").textContent = PLATFORM.name;
+            document.getElementById("not-found-slug-text").textContent = `/${slug}`;
+            document.getElementById("platform-signature-404").textContent = PLATFORM.signature;
+
+            setMeta(`Storefront Not Found | ${PLATFORM.name}`, `No storefront registered at /${slug} on ${PLATFORM.name}.`);
+        }
+
+        // --- RENDER REGISTERED BUSINESS STOREFRONT ---
+        function renderStorefront(business) {
+            activeBusiness = business;
+            currentActiveSlide = 0;
+            activeDrawer = null;
+            selectedDateStr = "";
+            stopAllTimers();
+            loadThemeForCurrentContext();
+            showOnlyView("storefront-view");
+
+            setMeta(`${business.name} | ${business.tagline}`, business.description || business.tagline);
+
+            // Update static header & drawer labels from business config
+            renderBrandLogo();
+            document.getElementById("hero-brand-heading").textContent = business.headingText || business.name.toUpperCase();
+            document.getElementById("services-sheet-title").textContent = business.copy.servicesTitle;
+            document.getElementById("services-sheet-subtitle").textContent = business.copy.servicesSubtitle;
+            document.getElementById("availability-sheet-title").textContent = business.copy.availabilityTitle;
+            document.getElementById("availability-sheet-subtitle").textContent = business.copy.availabilitySubtitle;
+            document.getElementById("availability-disclaimer-note").innerHTML =
+                `<strong>Appointment Availability:</strong> ${escapeHtml(business.copy.availabilityDisclaimer)}`;
+            document.getElementById("connect-sheet-subtitle").textContent = business.copy.connectSubtitle;
+
+            buildStorefrontContent();
+            openExploreStyles();
+            runLiveDeviceClock();
+        }
+
+        function renderBrandLogo() {
+            const logoSlot = document.getElementById("brand-logo-slot");
+            if (!logoSlot || !activeBusiness) return;
+            if (activeBusiness.logoUrl) {
+                logoSlot.innerHTML = `<img src="${escapeHtml(activeBusiness.logoUrl)}" alt="${escapeHtml(activeBusiness.name)}">`;
+            } else {
+                logoSlot.textContent = activeBusiness.monogram || activeBusiness.name.slice(0, 2).toUpperCase();
+            }
+        }
+
+        function createBookingLink(subject) {
+            if (!activeBusiness) return "#";
+            const itemLine = subject ? `\n${subject}\n` : "";
+            const template = `Hello ${activeBusiness.name},
+
+${activeBusiness.copy.whatsappInquiryIntro}${itemLine ? ":" : "."}${itemLine}
+Please assist me with:
+• Available appointment dates & times
+• Services & pricing details
+• Consultation requirements
+• Estimated session duration
+
+Thank you.`;
+            return `https://wa.me/${activeBusiness.whatsappDigits}?text=${encodeURIComponent(template)}`;
+        }
+
+        function createAvailabilityLink(dateLabel) {
+            if (!activeBusiness) return "#";
+            const datePart = dateLabel ? ` for ${dateLabel}` : "";
+            const template = `Hello ${activeBusiness.name},
+
+${activeBusiness.copy.whatsappAvailabilityIntro}${datePart}.
+
+Please let me know what times you have open and any consultation details.
+
+Thank you.`;
+            return `https://wa.me/${activeBusiness.whatsappDigits}?text=${encodeURIComponent(template)}`;
+        }
+
+        function buildStorefrontContent() {
+            const master = document.getElementById("slides-master");
+            const progressContainer = document.getElementById("progress-container");
+            const campaigns = activeBusiness.campaigns || [];
+
+            master.innerHTML = "";
+            progressContainer.innerHTML = "";
+
+            campaigns.forEach((c, idx) => {
+                const hasName = Boolean(c.name && c.name.trim());
+                const hasPrice = Boolean(c.price && c.price.trim());
+                const displayName = c.displayName || c.name || "";
+                const hasImage = Boolean(c.image && c.image.trim());
+                const messageLink = createBookingLink(c.name || "");
+                const titleMarkup = hasName ? `<h2 class="slide-title">${escapeHtml(displayName)}</h2>` : "";
+                const priceMarkup = hasPrice ? `<div class="slide-price">${escapeHtml(c.price)}</div>` : "";
+                const logLabel = (displayName || "WhatsApp Inquiry").replace(/'/g, "\\'");
+
+                const bgMarkup = hasImage
+                    ? `
+                        <img src="${escapeHtml(c.image)}" class="slide-bg-blur" alt="" aria-hidden="true">
+                        <img src="${escapeHtml(c.image)}" class="slide-image" alt="${escapeHtml(displayName || activeBusiness.name)}" loading="eager">
+                      `
+                    : `
+                        <div class="slide-placeholder-bg" aria-hidden="true"></div>
+                        <div class="slide-placeholder-frame" aria-label="Image placeholder ready for upload">
+                            <div class="placeholder-icon-ring">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                    <polyline points="21 15 16 10 5 21"></polyline>
+                                </svg>
+                            </div>
+                            <div class="placeholder-label">Photo Coming Soon</div>
+                            <div class="placeholder-sub">Showcase image slot ${idx + 1} ready for<br>${escapeHtml(activeBusiness.name)}</div>
+                        </div>
+                      `;
+
+                const slide = document.createElement("div");
+                slide.className = `slide ${idx === 0 ? "active" : ""}`;
+                slide.id = `slide-${idx}`;
+                slide.innerHTML = `
+                    <div class="slide-bg-container">
+                        ${bgMarkup}
+                    </div>
+                    <div class="slide-overlay"></div>
+                    <div class="slide-scroll-wrapper">
+                        <div class="slide-content">
+                            ${titleMarkup}
+                            ${priceMarkup}
+                            <div class="cta-group">
+                                <a href="${messageLink}" target="_blank" rel="noopener noreferrer" class="btn-primary" onclick="trackLog('${escapeHtml(logLabel)}')">
+                                    ${WA_SVG_HTML}
+                                    <span>${hasName ? "Book Appointment" : "Inquire on WhatsApp"}</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                master.appendChild(slide);
+
+                const progressTrack = document.createElement("div");
+                progressTrack.className = "indicator-track";
+                progressTrack.innerHTML = `<div class="indicator-fill" id="indicator-fill-${idx}"></div>`;
+                progressContainer.appendChild(progressTrack);
+            });
+
+            // Final brand statement slide
+            const finalIndex = campaigns.length;
+            const finalSlide = document.createElement("div");
+            finalSlide.className = `slide final-slide ${campaigns.length === 0 ? "active" : ""}`;
+            finalSlide.id = `slide-${finalIndex}`;
+            finalSlide.innerHTML = `
+                <div class="slide-scroll-wrapper">
+                    <div class="final-slide-container">
+                        <div class="final-top-sub">${escapeHtml(activeBusiness.copy.finalTopSub)}</div>
+                        <h1 class="final-main-title">${activeBusiness.copy.finalMainTitleHtml}</h1>
+                        <div class="final-brand-footer">${escapeHtml(activeBusiness.copy.finalFooter)}</div>
+                        <div class="final-icon-wrapper" aria-hidden="true">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3c2.5 3.2 4 6.2 4 9a4 4 0 0 1-8 0c0-2.8 1.5-5.8 4-9z"></path>
+                                <path d="M12 12v9"></path>
+                                <path d="M5 13c2.4.2 4.6 1.4 7 4 2.4-2.6 4.6-3.8 7-4"></path>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            `;
+            master.appendChild(finalSlide);
+
+            const finalProgressTrack = document.createElement("div");
+            finalProgressTrack.className = "indicator-track";
+            finalProgressTrack.innerHTML = `<div class="indicator-fill" id="indicator-fill-${finalIndex}"></div>`;
+            progressContainer.appendChild(finalProgressTrack);
+
+            renderServicesGallery();
+            renderCalendar();
+            renderConnectSection();
+        }
+
+        function renderServicesGallery() {
+            const galleryGrid = document.getElementById("gallery-grid-container");
+            const services = activeBusiness.services || [];
+            galleryGrid.innerHTML = "";
+
+            if (!services.length) {
+                const emptyBox = document.createElement("div");
+                emptyBox.className = "empty-state-box";
+                emptyBox.innerHTML = `
+                    <div class="placeholder-icon-ring">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                    </div>
+                    <div class="empty-state-title">${escapeHtml(activeBusiness.copy.emptyGalleryTitle)}</div>
+                    <div class="empty-state-copy">${escapeHtml(activeBusiness.copy.emptyGalleryBody)}</div>
+                    <a href="${createBookingLink("")}" target="_blank" rel="noopener noreferrer" class="btn-primary" style="max-width:240px;" onclick="trackLog('Services & Pricing Inquiry')">
+                        ${WA_SVG_HTML}
+                        <span>Inquire on WhatsApp</span>
+                    </a>
+                `;
+                galleryGrid.appendChild(emptyBox);
+                return;
+            }
+
+            services.forEach((s) => {
+                const displayName = s.displayName || s.name;
+                const messageLink = createBookingLink(displayName);
+                const imgMarkup = s.image
+                    ? `<img src="${escapeHtml(s.image)}" class="gallery-card-img" alt="${escapeHtml(displayName)}">`
+                    : `<div class="gallery-card-placeholder">Photo<br>Soon</div>`;
+
+                const card = document.createElement("div");
+                card.className = "gallery-card";
+                card.innerHTML = `
+                    ${imgMarkup}
+                    <div class="gallery-card-details">
+                        <div class="gallery-card-name">${escapeHtml(displayName)}</div>
+                        <div class="gallery-card-price">${escapeHtml(s.price || "Price on request")}</div>
+                        <a href="${messageLink}" target="_blank" rel="noopener noreferrer" class="btn-gallery-book" onclick="trackLog('${escapeHtml(displayName)}')">Book Now</a>
+                    </div>
+                `;
+                galleryGrid.appendChild(card);
+            });
+        }
+
+        // AVAILABILITY CALENDAR
+        function renderCalendar() {
+            const monthLabel = document.getElementById("calendar-month-label");
+            const daysGrid = document.getElementById("calendar-days-grid");
+            const waBtn = document.getElementById("availability-wa-btn");
+            const waLabel = document.getElementById("availability-wa-label");
+            if (!monthLabel || !daysGrid || !activeBusiness) return;
+
+            const monthNames = [
+                "January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"
+            ];
+            monthLabel.textContent = `${monthNames[calendarMonth]} ${calendarYear}`;
+
+            const firstDay = new Date(calendarYear, calendarMonth, 1).getDay();
+            const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+            const todayMidnight = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate());
+
+            daysGrid.innerHTML = "";
+
+            for (let i = 0; i < firstDay; i++) {
+                daysGrid.appendChild(document.createElement("div"));
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const cellDate = new Date(calendarYear, calendarMonth, day);
+                const isoStr = `${calendarYear}-${String(calendarMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "calendar-day";
+                btn.textContent = String(day);
+
+                if (cellDate < todayMidnight) {
+                    btn.classList.add("muted");
+                    btn.disabled = true;
+                }
+                if (cellDate.getTime() === todayMidnight.getTime()) {
+                    btn.classList.add("today");
+                }
+                if (selectedDateStr === isoStr) {
+                    btn.classList.add("selected");
+                }
+
+                btn.onclick = () => {
+                    selectedDateStr = isoStr;
+                    renderCalendar();
+                };
+                daysGrid.appendChild(btn);
+            }
+
+            let readableDate = "";
+            if (selectedDateStr) {
+                const parts = selectedDateStr.split("-").map(Number);
+                const d = new Date(parts[0], parts[1] - 1, parts[2]);
+                readableDate = d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+            }
+
+            if (waBtn) waBtn.href = createAvailabilityLink(readableDate);
+            if (waLabel) waLabel.textContent = readableDate ? `Inquire for ${readableDate}` : "Check Availability";
+        }
+
+        function shiftCalendarMonth(delta) {
+            calendarMonth += delta;
+            if (calendarMonth > 11) {
+                calendarMonth = 0;
+                calendarYear += 1;
+            } else if (calendarMonth < 0) {
+                calendarMonth = 11;
+                calendarYear -= 1;
+            }
+            renderCalendar();
+        }
+
+        function trackAvailabilityInquiry() {
+            showToast(selectedDateStr ? `Opening WhatsApp for ${selectedDateStr}` : "Opening WhatsApp inquiry...");
+        }
+
+        // CONNECT SECTION
+        function renderConnectSection() {
+            const container = document.getElementById("connect-container");
+            if (!container || !activeBusiness) return;
+
+            const waLink = createBookingLink("");
+            const socialItemsHtml = (activeBusiness.socials || []).map((soc) => {
+                const hasUrl = Boolean(soc.url && soc.url.trim());
+                if (hasUrl) {
+                    return `
+                        <a href="${escapeHtml(soc.url)}" target="_blank" rel="noopener noreferrer" class="connect-card">
+                            <div class="connect-card-left">
+                                <div class="connect-icon-box">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                                        <polyline points="15 3 21 3 21 9"></polyline>
+                                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <div class="connect-title">${escapeHtml(soc.label)}</div>
+                                    <div class="connect-meta">${escapeHtml(soc.handle || "Follow online")}</div>
+                                </div>
+                            </div>
+                            <span class="connect-action-tag">Open</span>
+                        </a>
+                    `;
+                }
+                return `
+                    <div class="connect-card disabled">
+                        <div class="connect-card-left">
+                            <div class="connect-icon-box">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="9"></circle>
+                                    <path d="M9 12h6"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="connect-title">${escapeHtml(soc.label)}</div>
+                                <div class="connect-meta">Link coming soon</div>
+                            </div>
+                        </div>
+                        <span class="connect-action-tag">Pending</span>
+                    </div>
+                `;
+            }).join("");
+
+            container.innerHTML = `
+                <a href="${escapeHtml(activeBusiness.telHref)}" class="connect-card" onclick="callSalon(event)">
+                    <div class="connect-card-left">
+                        <div class="connect-icon-box">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="connect-title">Call Directly</div>
+                            <div class="connect-meta">${escapeHtml(activeBusiness.displayPhone)}</div>
+                        </div>
+                    </div>
+                    <span class="connect-action-tag">Call</span>
+                </a>
+
+                <a href="${waLink}" target="_blank" rel="noopener noreferrer" class="connect-card" onclick="trackLog('Direct WhatsApp')">
+                    <div class="connect-card-left">
+                        <div class="connect-icon-box">
+                            ${WA_SVG_HTML}
+                        </div>
+                        <div>
+                            <div class="connect-title">WhatsApp Message</div>
+                            <div class="connect-meta">${escapeHtml(activeBusiness.displayPhone)}</div>
+                        </div>
+                    </div>
+                    <span class="connect-action-tag">Chat</span>
+                </a>
+
+                <button type="button" class="connect-card" style="width:100%; cursor:pointer; background:var(--surface-card); font-family:inherit; text-align:left;" onclick="shareExperience()">
+                    <div class="connect-card-left">
+                        <div class="connect-icon-box">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.8 2.04.8 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.8l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div class="connect-title">Share App</div>
+                            <div class="connect-meta">Send ${escapeHtml(activeBusiness.name)} link</div>
+                        </div>
+                    </div>
+                    <span class="connect-action-tag">Share</span>
+                </button>
+
+                <div class="social-section-label">Social Media</div>
+                ${socialItemsHtml}
+            `;
+        }
+
+        // CAROUSEL LOOP
+        function startCarousel() {
+            stopCarousel();
+            if (activeBusiness && !activeDrawer) {
+                runTimeline();
+            }
+        }
+
+        function stopCarousel() {
+            clearTimeout(slideTimer);
+            cancelAnimationFrame(progressInterval);
+        }
+
+        function runTimeline() {
+            if (!activeBusiness) return;
+            const totalSlides = (activeBusiness.campaigns || []).length + 1;
+            const activeFill = document.getElementById(`indicator-fill-${currentActiveSlide}`);
+
+            for (let i = 0; i < totalSlides; i++) {
+                const fill = document.getElementById(`indicator-fill-${i}`);
+                if (fill) {
+                    fill.style.width = i < currentActiveSlide ? "100%" : "0%";
+                }
+            }
+
+            let start = null;
+            function step(timestamp) {
+                if (!activeBusiness || activeDrawer) return;
+                if (!start) start = timestamp;
+                const elapsed = timestamp - start;
+                const percent = Math.min((elapsed / slideDuration) * 100, 100);
+
+                if (activeFill) activeFill.style.width = `${percent}%`;
+
+                if (elapsed < slideDuration) {
+                    progressInterval = requestAnimationFrame(step);
+                } else {
+                    changeToNextSlide();
+                }
+            }
+            progressInterval = requestAnimationFrame(step);
+        }
+
+        function changeToNextSlide() {
+            if (!activeBusiness) return;
+            const totalSlides = (activeBusiness.campaigns || []).length + 1;
+            const currentEl = document.getElementById(`slide-${currentActiveSlide}`);
+            currentActiveSlide = (currentActiveSlide + 1) % totalSlides;
+            const nextEl = document.getElementById(`slide-${currentActiveSlide}`);
+
+            if (currentEl) currentEl.classList.remove("active");
+            if (nextEl) nextEl.classList.add("active");
+
+            runTimeline();
+        }
+
+        // INTERACTIVE DRAWERS & DOCK NAVIGATION
+        function setActiveDock(activeId) {
+            ["dock-explore-nav", "dock-services-nav", "dock-availability-nav", "dock-connect-nav"].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle("active", id === activeId);
+            });
+        }
+
+        function closeAllDrawers() {
+            ["gallery-drawer", "availability-drawer", "connect-drawer"].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove("active");
+            });
+        }
+
+        function openExploreStyles() {
+            activeDrawer = null;
+            closeAllDrawers();
+            setActiveDock("dock-explore-nav");
+            startCarousel();
+        }
+
+        function openServicesDrawer() {
+            activeDrawer = "services";
+            stopCarousel();
+            closeAllDrawers();
+            document.getElementById("gallery-drawer").classList.add("active");
+            setActiveDock("dock-services-nav");
+        }
+
+        function openAvailabilityDrawer() {
+            activeDrawer = "availability";
+            stopCarousel();
+            closeAllDrawers();
+            renderCalendar();
+            document.getElementById("availability-drawer").classList.add("active");
+            setActiveDock("dock-availability-nav");
+        }
+
+        function openConnectDrawer() {
+            activeDrawer = "connect";
+            stopCarousel();
+            closeAllDrawers();
+            document.getElementById("connect-drawer").classList.add("active");
+            setActiveDock("dock-connect-nav");
+        }
+
+        // LIVE BUSINESS STATUS ENGINE
+        function updateBusinessSchedule() {
+            if (!activeBusiness) return;
+            const now = new Date();
+            const hour = now.getHours();
+            const mins = now.getMinutes();
+            const hrs = activeBusiness.hours;
+
+            const statusBadge = document.getElementById("live-status-element");
+            const availabilityNote = document.getElementById("availability-status-note");
+
+            const isOpen = (hour > hrs.openHour || (hour === hrs.openHour && mins >= hrs.openMinute)) && (hour < hrs.closeHour);
+
+            if (statusBadge) {
+                if (isOpen) {
+                    statusBadge.innerHTML = `
+                        <span class="status-dot open"></span>
+                        <span>${escapeHtml(hrs.openLabel)}</span>
+                    `;
+                    if (availabilityNote) {
+                        availabilityNote.innerHTML = `<strong>Current Status:</strong> Open now (${escapeHtml(hrs.scheduleText)}). Message ${escapeHtml(activeBusiness.displayPhone)} to confirm appointments.`;
+                    }
+                } else {
+                    statusBadge.innerHTML = `
+                        <span class="status-dot away"></span>
+                        <span>${escapeHtml(hrs.closedLabel)}</span>
+                    `;
+                    if (availabilityNote) {
+                        availabilityNote.innerHTML = `<strong>Opening Hours:</strong> Opens at 8am (${escapeHtml(hrs.scheduleText)}). You can send a WhatsApp request anytime.`;
+                    }
+                }
+            }
+        }
+
+        // PLATFORM TOAST NOTIFICATION
+        function showToast(text) {
+            const toast = document.getElementById("toast-notif");
+            const inner = document.getElementById("toast-inner-content");
+            if (toast && inner) {
+                inner.innerHTML = `<span>✦</span> ${escapeHtml(text)}`;
+                toast.classList.add("active");
+                setTimeout(() => {
+                    toast.classList.remove("active");
+                }, 2800);
+            }
+        }
+
+        function callSalon(event) {
+            if (event) event.preventDefault();
+            if (!activeBusiness) return;
+            showToast(`Opening dialler for ${activeBusiness.displayPhone}...`);
+            setTimeout(() => {
+                window.location.href = activeBusiness.telHref;
+            }, 550);
+        }
+
+        function shareExperience() {
+            if (!activeBusiness) return;
+            const shareData = {
+                title: activeBusiness.name,
+                text: activeBusiness.copy.shareText,
+                url: window.location.href
+            };
+            if (navigator.share) {
+                navigator.share(shareData)
+                    .then(() => showToast("Shared successfully!"))
+                    .catch(() => {});
+            } else {
+                navigator.clipboard.writeText(window.location.href)
+                    .then(() => showToast("Copied Link To Share!"))
+                    .catch(() => showToast("Couldn't copy link."));
+            }
+        }
+
+        function trackLog(item) {
+            showToast(`Launching WhatsApp for: ${item}`);
+            if (activeBusiness) {
+                console.log(`${activeBusiness.name}: Inquiry initialized for: ${item}`);
+            }
+        }
+
+        // DEVICE CLOCK UPDATER
+        function runLiveDeviceClock() {
+            function update() {
+                if (!activeBusiness) return;
+                const now = new Date();
+                let hours = now.getHours();
+                let minutes = now.getMinutes();
+                hours = hours < 10 ? "0" + hours : hours;
+                minutes = minutes < 10 ? "0" + minutes : minutes;
+                document.getElementById("live-phone-time").textContent = `${hours}:${minutes}`;
+                updateBusinessSchedule();
+            }
+            update();
+            clockInterval = setInterval(update, 20000);
+        }
+
+        // --- BOOT ROUTER ---
+        function bootCurrentRoute() {
+            const route = resolveRoute(window.location.pathname);
+            if (route.type === "root") {
+                renderPlatformRoot();
+            } else if (route.type === "business") {
+                renderStorefront(route.business);
+            } else {
+                renderNotFound(route.slug);
+            }
+        }
+
+        window.addEventListener("popstate", bootCurrentRoute);
+        bootCurrentRoute();
+    </script>
+</body>
+</html>
+```
