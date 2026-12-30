@@ -10,12 +10,14 @@ window.PLATFORM_CONFIG = {
     tagline: "A digital experience for beauty, grooming and wellness businesses.",
     statusNote: "Welcoming participating salons, barbershops, spas, and wellness studios.",
     signature: "Powered by Warstreet Experience Model",
-    themeStorageKey: "bw_experience_platform_theme"
+    themeStorageKey: "bw_experience_platform_theme",
+    previewDefaultSlug: "emiliana-hair-for-her"
 };
 
 window.BUSINESS_REGISTRY = {
     "emiliana-hair-for-her": {
         slug: "emiliana-hair-for-her",
+        active: true,
         name: "Emiliana Hair for Her",
         headingText: "EMILIANA HAIR FOR HER",
         monogram: "EH",
